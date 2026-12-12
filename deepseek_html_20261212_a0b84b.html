@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Котобанк — Активация</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#1e1e1e;color:#eee;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;padding:20px;box-sizing:border-box;transition:background .5s}
+  body.win{background:#1b3a1b}
+  .app{background:#2c2c2c;border:2px solid #d9a441;border-radius:18px;padding:26px;max-width:440px;width:100%;text-align:center;transition:transform .3s, box-shadow .3s}
+  .app.win{transform:scale(1.03);box-shadow:0 0 40px #4caf50}
+  h1{color:#d9a441;margin:0 0 4px;font-size:1.6rem}
+  .badge{display:inline-block;background:#5a4a2a;color:#f3e9d2;border-radius:6px;padding:2px 8px;font-size:.7rem;margin-bottom:14px}
+  .sub{color:#aaa;font-size:.9rem;margin-bottom:18px}
+  .vcard{background:linear-gradient(135deg,#d9a441,#8a5a12);border-radius:14px;padding:18px;color:#fff;margin-bottom:18px;text-align:left;position:relative}
+  .vcard .brand{font-weight:800;letter-spacing:1px}
+  .vcard .num{font-family:monospace;font-size:1.15rem;letter-spacing:2px;margin:18px 0 10px}
+  .vcard .row{display:flex;justify-content:space-between;font-size:.8rem;font-family:monospace}
+  .vcard .chip{position:absolute;top:16px;right:18px;background:#f3e9d2;color:#8a5a12;border-radius:6px;padding:2px 6px;font-size:.7rem;font-weight:700}
+  .cvv-hidden{color:#f3e9d2;opacity:.6}
+  .cvv-shown{color:#fff;font-weight:800;animation:pop .5s ease}
+  @keyframes pop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+  label{display:block;margin:10px 0 4px;font-weight:600;text-align:left}
+  input{padding:12px;border-radius:10px;border:2px solid #d9a441;background:#1a1a1a;color:#fff;font-size:1.1rem;width:100%;box-sizing:border-box;text-align:center}
+  input:focus{outline:none;border-color:#f3e9d2}
+  button{margin-top:16px;padding:13px;background:#d9a441;color:#222;border:none;border-radius:10px;font-weight:800;cursor:pointer;width:100%;font-size:1rem}
+  button:hover{background:#b07d2a}
+  #msg{margin-top:16px;font-weight:700;min-height:1.5em}
+  .err{color:#f44336}
+  .cat{font-size:3rem;display:inline-block}
+  .cat.jump{animation:jump .6s ease}
+  @keyframes jump{0%,100%{transform:translateY(0)}30%{transform:translateY(-30px)}60%{transform:translateY(-15px)}}
+
+  /* Всплывающее окно */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;justify-content:center;align-items:center;z-index:10}
+  .overlay.show{display:flex;animation:fade .3s ease}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  .modal{background:#2c2c2c;border:2px solid #4caf50;border-radius:16px;padding:26px;max-width:320px;text-align:center;box-shadow:0 0 40px #4caf50}
+  .modal h2{color:#4caf50;margin:0 0 8px}
+  .modal .big{font-size:2.2rem;margin:8px 0}
+  .modal button{margin-top:14px;background:#4caf50;color:#fff}
+  .modal button:hover{background:#388e3c}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="cat" id="cat">🐱</div>
+  <h1>Котобанк</h1>
+  <div class="badge">ИГРА · данные вымышлены</div>
+  <div class="sub">Введите имя пользователя и код с карты.</div>
+
+  <div class="vcard">
+    <div class="brand">КОТОБАНК</div>
+    <div class="chip">CHIP</div>
+    <div class="num">4899 5654 0090 4943</div>
+    <div class="row">
+      <span>СРОК: 12/35</span>
+      <span id="cvv" class="cvv-hidden">CVV: •••</span>
+    </div>
+  </div>
+
+  <form id="f">
+    <label for="user">Имя пользователя:</label>
+    <input id="user" type="text" placeholder="введите имя" autocomplete="off">
+
+    <label for="secret">Код:</label>
+    <input id="secret" type="text" placeholder="введите код" autocomplete="off">
+
+    <button type="submit">Активировать карту</button>
+    <p id="msg" aria-live="polite"></p>
+  </form>
+</div>
+
+<!-- Всплывающее окно успеха -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="big">✅</div>
+    <h2>Карта активирована!</h2>
+    <p>Кот доволен. CVV теперь виден на карте.</p>
+    <button onclick="document.getElementById('overlay').classList.remove('show')">Отлично</button>
+  </div>
+</div>
+
+<script>
+  // Проверка: имя и код (регистр не важен). CVV не показывается до активации.
+  const USER = 'masya';
+  const SECRET = 'cat-masyacode2334';
+  const CVV = '434cat';
+
+  let activated = false;
+
+  document.getElementById('f').addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (activated) return; // повторно не активируем
+
+    const u = document.getElementById('user').value.trim().toLowerCase();
+    const s = document.getElementById('secret').value.trim().toLowerCase();
+    const msg = document.getElementById('msg');
+    const app = document.getElementById('app');
+    const cat = document.getElementById('cat');
+    const cvvEl = document.getElementById('cvv');
+
+    if (u === USER && s === SECRET) {
+      activated = true;
+
+      // Показываем CVV на карте
+      cvvEl.textContent = 'CVV: ' + CVV;
+      cvvEl.className = 'cvv-shown';
+
+      // Всплывающее окно
+      document.getElementById('overlay').classList.add('show');
+
+      // Анимация и подсветка
+      app.classList.add('win');
+      document.body.classList.add('win');
+      cat.classList.remove('jump');
+      void cat.offsetWidth;
+      cat.classList.add('jump');
+
+      msg.textContent = '';
+    } else {
+      msg.textContent = 'Кот недоволен: имя или код неверные.';
+      msg.className = 'err';
+      app.classList.remove('win');
+      document.body.classList.remove('win');
+    }
+  });
+</script>
+</body>
+</html>
